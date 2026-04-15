@@ -153,6 +153,13 @@ spec:
         #!/usr/bin/env bash
         set -eux
 
+        ca_bundle=/mnt/trusted-ca/ca-bundle.crt
+        if [ -f "$ca_bundle" ]; then
+          echo "INFO: Using mounted CA bundle: $ca_bundle"
+          cp -vf $ca_bundle /etc/pki/ca-trust/source/anchors
+          update-ca-trust
+        fi
+
         CHARON_FILE="$(params.dataDir)/$(params.charonParamFilePath)"
         # shellcheck source=/dev/null
         . "$CHARON_FILE"
@@ -186,6 +193,13 @@ spec:
       script: |
         #!/usr/bin/env bash
         set -eux
+
+        ca_bundle=/mnt/trusted-ca/ca-bundle.crt
+        if [ -f "$ca_bundle" ]; then
+          echo "INFO: Using mounted CA bundle: $ca_bundle"
+          cp -vf $ca_bundle /etc/pki/ca-trust/source/anchors
+          update-ca-trust
+        fi
 
         CHARON_CFG_FILE="$(params.dataDir)/$(params.charonConfigFilePath)"
         mkdir -p "/home/charon/.charon"
@@ -243,8 +257,7 @@ spec:
         - name: "charon-signca-vol"
           mountPath: "/home/charon/radasca"
         - name: trusted-ca
-          mountPath: /etc/ssl/certs/ca-custom-bundle.crt
-          subPath: ca-bundle.crt
+          mountPath: /mnt/trusted-ca
           readOnly: true
     - name: merge-multiple-maven-zips
       image: quay.io/konflux-ci/charon@sha256:2b11516e682a2c985612fc64a3b833e05d9f3efb35793db6c29f4a81545c74bc
@@ -257,6 +270,13 @@ spec:
       script: |
         #!/usr/bin/env bash
         set -eux
+
+        ca_bundle=/mnt/trusted-ca/ca-bundle.crt
+        if [ -f "$ca_bundle" ]; then
+          echo "INFO: Using mounted CA bundle: $ca_bundle"
+          cp -vf $ca_bundle /etc/pki/ca-trust/source/anchors
+          update-ca-trust
+        fi
 
         CHARON_CFG_FILE="$(params.dataDir)/$(params.charonConfigFilePath)"
         mkdir -p "/home/charon/.charon"
@@ -322,6 +342,13 @@ spec:
         #!/usr/bin/env bash
         set -eux
 
+        ca_bundle=/mnt/trusted-ca/ca-bundle.crt
+        if [ -f "$ca_bundle" ]; then
+          echo "INFO: Using mounted CA bundle: $ca_bundle"
+          cp -vf $ca_bundle /etc/pki/ca-trust/source/anchors
+          update-ca-trust
+        fi
+
         mergedir="/workdir/mrrc/merged"
         # Check if the merged zip is available, if so push it to the registry, or skip pushing
         if [ -f "${mergedir}/merged.zip" ]; then
@@ -362,6 +389,13 @@ spec:
       script: |
         #!/usr/bin/env bash
         set -eux
+
+        ca_bundle=/mnt/trusted-ca/ca-bundle.crt
+        if [ -f "$ca_bundle" ]; then
+          echo "INFO: Using mounted CA bundle: $ca_bundle"
+          cp -vf $ca_bundle /etc/pki/ca-trust/source/anchors
+          update-ca-trust
+        fi
 
         # Check if the digest is available, if so use the merged result to sign and upload
         if [ -f "$(results.IMAGE_DIGEST.path)" ]; then
@@ -407,8 +441,7 @@ spec:
         - name: "charon-signca-vol"
           mountPath: "/home/charon/radasca"
         - name: trusted-ca
-          mountPath: /etc/ssl/certs/ca-custom-bundle.crt
-          subPath: ca-bundle.crt
+          mountPath: /mnt/trusted-ca
           readOnly: true
     - name: create-trusted-artifact
       computeResources:

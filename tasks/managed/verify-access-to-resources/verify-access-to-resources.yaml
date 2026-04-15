@@ -43,7 +43,7 @@ spec:
     - name: caCertPath
       type: string
       description: Path to CA certificate bundle for TLS verification with self-signed certificates
-      default: /etc/pki/tls/certs/ca-bundle.crt
+      default: /mnt/trusted-ca/ca-bundle.crt
   volumes:
     - name: trusted-ca
       configMap:
@@ -55,12 +55,7 @@ spec:
   stepTemplate:
     volumeMounts:
       - name: trusted-ca
-        mountPath: /etc/pki/tls/certs/ca-bundle.crt
-        subPath: ca-bundle.crt
-        readOnly: true
-      - name: trusted-ca
-        mountPath: /etc/ssl/certs/ca-custom-bundle.crt
-        subPath: ca-bundle.crt
+        mountPath: /mnt/trusted-ca
         readOnly: true
     securityContext:
       runAsUser: 1001
@@ -75,6 +70,13 @@ spec:
           cpu: 10m
       script: |
           #!/usr/bin/env bash
+
+          ca_bundle=/mnt/trusted-ca/ca-bundle.crt
+          if [ -f "$ca_bundle" ]; then
+            echo "INFO: Using mounted CA bundle: $ca_bundle"
+            cp -vf $ca_bundle /etc/pki/ca-trust/source/anchors
+            update-ca-trust
+          fi
 
           ORIGIN_NAMESPACE="$(cut -f1 -d/ <<< "$(params.release)")"
           TARGET_NAMESPACE="$(cut -f1 -d/ <<< "$(params.releasePlanAdmission)")"
